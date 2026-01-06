@@ -1,0 +1,78 @@
+{
+  "name": "Ticket",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Titre du ticket"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "incident",
+        "demande",
+        "probleme",
+        "changement"
+      ],
+      "description": "Type de ticket"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "critique",
+        "haute",
+        "moyenne",
+        "basse"
+      ],
+      "description": "Priorit\u00e9 du ticket"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "ouvert",
+        "en_cours",
+        "en_attente",
+        "resolu",
+        "ferme"
+      ],
+      "default": "ouvert",
+      "description": "Statut du ticket"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description d\u00e9taill\u00e9e"
+    },
+    "requester": {
+      "type": "string",
+      "description": "Demandeur"
+    },
+    "assignee": {
+      "type": "string",
+      "description": "Agent assign\u00e9"
+    },
+    "due_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date d'\u00e9ch\u00e9ance SLA"
+    },
+    "resolved_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date de r\u00e9solution"
+    },
+    "resolution_time_hours": {
+      "type": "number",
+      "description": "Temps de r\u00e9solution en heures"
+    },
+    "sla_respected": {
+      "type": "boolean",
+      "description": "SLA respect\u00e9"
+    }
+  },
+  "required": [
+    "title",
+    "type",
+    "priority",
+    "status"
+  ]
+}

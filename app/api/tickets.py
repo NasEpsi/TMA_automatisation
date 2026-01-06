@@ -106,23 +106,48 @@ def create_ticket(payload: TicketCreate, db: Session = Depends(get_db), user=Dep
 @router.get("", response_model=list[TicketRead])
 def list_tickets(
     status: Optional[str] = Query(default=None),
+    priority: Optional[str] = Query(default=None),
+    assignee_id: Optional[int] = Query(default=None),
+    text: Optional[str] = Query(
+        default=None,
+        description="Recherche dans le titre et la description",
+    ),
     requester_id: Optional[int] = Query(default=None),
     db: Session = Depends(get_db),
-    user=Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ):
-    _validate_values(None, None, status)
-
+    # Validation basique des valeurs fournies
+    _validate_values(ticket_type=None, priority=priority, status=status)
+ 
     q = db.query(Ticket)
-
+ 
+    # Visibilité : un client ne voit que ses propres tickets
     if user.role == "client":
         q = q.filter(Ticket.requester_id == user.id)
     else:
-        if requester_id:
+        if requester_id is not None:
             q = q.filter(Ticket.requester_id == requester_id)
-
-    if status:
+ 
+    # Filtres simples
+    if status is not None:
         q = q.filter(Ticket.status == status)
-
+ 
+    if priority is not None:
+        q = q.filter(Ticket.priority == priority)
+ 
+    if assignee_id is not None:
+        q = q.filter(Ticket.assignee_id == assignee_id)
+ 
+    # Recherche texte (titre + description)
+    if text:
+        like = f"%{text}%"
+        q = q.filter(
+            or_(
+                Ticket.title.ilike(like),
+                Ticket.description.ilike(like),
+            )
+        )
+ 
     return q.order_by(Ticket.id.desc()).all()
 
 
@@ -208,7 +233,11 @@ def delete_ticket(
 
 
 @router.post("/{ticket_id}/worklogs", response_model=WorkLogRead, status_code=201)
-def add_worklog(ticket_id: int, payload: WorkLogCreate, db: Session = Depends(get_db)):
+def add_worklog(ticket_id: int,
+        payload: WorkLogCreate,
+        db: Session = Depends(get_db),
+        user: User = Depends(get_current_user),
+    ):
     if user.role not in {"agent", "admin"}:
         raise HTTPException(status_code=403, detail="Forbidden")
 
